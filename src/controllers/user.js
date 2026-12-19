@@ -1,5 +1,7 @@
-import mongoose from "mongoose";
 import User from "../models/user";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken"; 
+import { envConfig } from "../config.js/envConfig.js";
 
 
 export const registerUser = async (req,res) => {
@@ -11,13 +13,17 @@ export const registerUser = async (req,res) => {
             .status(400)
             .json({ status: false, message: "Invalid Credentials" });
         }
-
+        const saltRounds = envConfig.bcrypt.saltRounds;
+        const hashedPassword = await bcrypt.hash(password, saltRounds);
+        const role = "user";
+        const kycStatus = "pending";
+        const trustScore = 0;
         const user = await User.create({
             firstName,
             lastName,
             email,
-            password,
-            role, 
+            password: hashedPassword,
+            role,
             kycStatus,
             trustScore
         })
@@ -42,7 +48,27 @@ export const LogInUser = async (req,res) => {
             .status(401)
             .json({ status: false, message: "Invalid Credentials" })
         }
-        
+
+        const isPasswordValid = await bcrypt.compare(password, existingUser.password);
+
+        if (!isPasswordValid) {
+            return res
+            .status(401)
+            .json({ status: false, message: "Invalid Credentials" })
+        }
+
+        const token = jwt.sign(
+            { userId: existingUser._id, role: existingUser.role },
+            envConfig.jwt.secret,
+            { expiresIn: envConfig.jwt.expiresIn }
+        )
+
+        return res.status(200).json({
+            status: true,
+            message: "Login Successful",
+            token
+        })
+
     } catch (error) {
         console.log(error);
         return res.status(500).json({ status: false, message: error.message })
