@@ -16,7 +16,7 @@ export const registerUser = async (req,res) => {
         const saltRounds = envConfig.bcrypt.saltRounds;
         const hashedPassword = await bcrypt.hash(password, saltRounds);
         const role = "user";
-        const kycStatus = "pending";
+        const kycStatus = "unverified";
         const trustScore = 0;
         const user = await User.create({
             firstName,
@@ -37,7 +37,7 @@ export const registerUser = async (req,res) => {
     }
 }
 
-export const LogInUser = async (req,res) => {
+export const logInUser = async (req,res) => {
     try {
         const { email, password } = req.body;
 
