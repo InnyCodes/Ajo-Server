@@ -10,8 +10,8 @@ export const registerUser = async (req,res) => {
         const existingUser = await User.findOne({email});
         if(existingUser) {
             return res
-            .status(400)
-            .json({ status: false, message: "Invalid Credentials" });
+            .status(409)
+            .json({ status: false, message: "An account with this email already exists." });
         }
         const saltRounds = envConfig.bcrypt.saltRounds;
         const hashedPassword = await bcrypt.hash(password, saltRounds);
@@ -32,6 +32,9 @@ export const registerUser = async (req,res) => {
             message: "Account Created Successfully"
         })
     } catch (error) {
+        if (error.code === 11000 && error.keyPattern?.email) {
+            return res.status(409).json({ status: false, message: "Email already exists" });
+        }
         console.log(error);
         return res.status(500).json({status: false, message: error.message})
     }
