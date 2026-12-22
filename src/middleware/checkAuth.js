@@ -1,5 +1,4 @@
 import jwt from 'jsonwebtoken';
-import User from '../models/User.js';
 import { envConfig } from '../config.js/envConfig.js';
 
 const checkAuth =  (req, res, next) => {
@@ -17,3 +16,5 @@ const checkAuth =  (req, res, next) => {
         return res.status(401).json({ status: false, message: 'Invalid token' });
     }
 }
+
+export default checkAuth;
