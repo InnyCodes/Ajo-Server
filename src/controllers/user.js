@@ -1,4 +1,4 @@
-import User from "../models/user";
+import User from "../models/user.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken"; 
 import { envConfig } from "../config.js/envConfig.js";
@@ -13,7 +13,7 @@ export const registerUser = async (req,res) => {
             .status(409)
             .json({ status: false, message: "An account with this email already exists." });
         }
-        const saltRounds = envConfig.bcrypt.saltRounds;
+        const saltRounds = Number(envConfig.bcrypt.saltRounds);
         const hashedPassword = await bcrypt.hash(password, saltRounds);
         const role = "user";
         const kycStatus = "unverified";
@@ -27,6 +27,7 @@ export const registerUser = async (req,res) => {
             kycStatus,
             trustScore
         })
+       
         return res.status(201).json({
             status: true,
             message: "Account Created Successfully"
